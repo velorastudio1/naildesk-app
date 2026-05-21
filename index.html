@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>NailDesk — Deposit Slips & Policy Pages for Nail Techs</title>
+<meta name="description" content="Create professional deposit slips and a branded booking policy page in seconds. Built for home-based and solo nail techs." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#faf8f5; --surface:#ffffff; --surface2:#f3f0eb;
+  --border:#e0d9d0; --ink:#1a1714; --ink2:#4a4540; --muted:#9a9088;
+  --accent:#c0614a; --accent-light:rgba(192,97,74,.14);
+  --success:#4a7c5e; --danger:#c05050;
+  --radius:10px; --radius-lg:12px;
+  --shadow:0 1px 2px rgba(26,23,20,.04), 0 4px 14px rgba(26,23,20,.04);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;padding-bottom:72px}
+h1,h2,h3,h4{font-family:'Playfair Display',serif;color:var(--ink);margin:0;font-weight:600;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
+.mono{font-family:'DM Mono',monospace}
+
+/* layout */
+.app{max-width:480px;margin:0 auto;padding:20px 18px 24px;min-height:100vh}
+@media(min-width:720px){.app{max-width:640px;padding:32px 24px 32px}}
+
+/* splash */
+#splash{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;z-index:100;transition:opacity .4s ease}
+#splash h1{font-size:34px}
+#splash .em{font-size:30px}
+#splash.hide{opacity:0;pointer-events:none}
+
+/* header */
+.tab-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.tab-header h2{font-size:24px}
+.tab-header .sub{color:var(--muted);font-size:13px}
+
+/* card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card + .card{margin-top:14px}
+.card-soft{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+
+/* action cards on home */
+.action-card{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);width:100%;text-align:left;transition:transform .15s ease,border-color .15s ease}
+.action-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.action-card .ic{width:46px;height:46px;border-radius:12px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.action-card .ic svg{width:22px;height:22px;stroke:var(--accent)}
+.action-card .ttl{font-family:'Playfair Display',serif;font-size:17px;color:var(--ink);font-weight:600;margin-bottom:2px}
+.action-card .desc{color:var(--ink2);font-size:13px}
+.action-card + .action-card{margin-top:12px}
+
+/* welcome */
+.welcome{padding:20px 18px;background:linear-gradient(180deg,var(--surface) 0%, var(--surface2) 100%);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:16px}
+.welcome .eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+.welcome h1{font-size:24px;line-height:1.2}
+.welcome p{margin:6px 0 0;color:var(--ink2);font-size:13.5px}
+
+/* quickwins */
+.quickwins{position:relative;padding:18px;border:1px dashed var(--border);border-radius:var(--radius);background:var(--surface);margin-top:16px}
+.quickwins h3{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:10px}
+.quickwins ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.quickwins li{display:flex;gap:10px;font-size:13.5px;color:var(--ink2);line-height:1.55}
+.quickwins .ck{color:var(--accent);font-weight:700;flex-shrink:0}
+.qw-close{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.qw-close:hover{background:var(--surface2);color:var(--ink)}
+
+/* banner */
+.banner{padding:12px 14px;background:var(--accent-light);border:1px solid var(--accent);border-radius:var(--radius);font-size:13px;color:var(--ink);margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.banner button.link{color:var(--accent);font-weight:600;text-decoration:underline;background:none;padding:0}
+
+/* bottom nav */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid var(--border);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom,0)}
+.bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.02em;min-height:44px}
+.bottomnav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.bottomnav button.active{color:var(--accent)}
+
+/* forms */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;height:48px;border:1px solid var(--border);border-radius:8px;padding:0 12px;background:#fff;outline:none;transition:border-color .15s,background .15s}
+.field textarea{height:auto;min-height:88px;padding:12px;resize:vertical;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:var(--accent-light)}
+.field .err{display:none;color:var(--danger);font-size:12px;margin-top:6px}
+.field.invalid .err{display:block}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:var(--danger)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.counter{text-align:right;font-size:11px;color:var(--muted);margin-top:4px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:8px;font-weight:600;font-size:15px;letter-spacing:.01em;transition:filter .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{filter:brightness(.94)}
+.btn-secondary{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.btn-secondary:hover{background:var(--accent-light)}
+.btn-ghost{background:transparent;color:var(--ink2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-block{display:flex;width:100%}
+.btn-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn-row .btn{flex:1;min-width:120px}
+
+/* checkboxes / toggle */
+.check-list{display:flex;flex-direction:column;gap:8px}
+.check{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;min-height:44px}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+.toggle-row{display:flex;gap:8px}
+.toggle-row button{flex:1;min-height:44px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--ink2);font-weight:600;font-size:14px}
+.toggle-row button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* progress */
+.progress{display:flex;gap:6px;margin-bottom:18px}
+.progress span{flex:1;height:4px;border-radius:2px;background:var(--border)}
+.progress span.done{background:var(--accent)}
+.step-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+
+/* slip card */
+.slip{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.slip .bar{height:4px;background:var(--accent)}
+.slip .body{padding:22px 20px}
+.slip .biz{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:var(--ink)}
+.slip .tag{font-size:11.5px;color:var(--muted);margin-top:2px}
+.slip .badge{display:inline-block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.22em;background:var(--accent);color:#fff;padding:5px 10px;border-radius:4px;margin-top:14px;text-transform:uppercase}
+.slip .who{margin-top:14px}
+.slip .who .nm{font-family:'Playfair Display',serif;font-size:22px;line-height:1.2}
+.slip .who .sv{color:var(--ink2);font-size:14px;margin-top:2px}
+.slip .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;padding:14px;background:var(--surface2);border-radius:8px}
+.slip .grid2 .k{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+.slip .grid2 .v{font-size:14px;color:var(--ink);font-weight:500}
+.slip .amount{margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:8px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.slip .amount .lab{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.slip .amount .dep{font-family:'DM Mono',monospace;font-size:28px;color:var(--accent);font-weight:500;line-height:1}
+.slip .amount .tot{font-family:'DM Mono',monospace;font-size:13px;color:var(--ink2);margin-top:4px}
+.slip .pay{margin-top:12px;font-size:13px;color:var(--ink2)}
+.slip .pay strong{color:var(--ink)}
+.slip .policy{margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface2);font-size:12.5px;color:var(--ink2);font-style:italic;line-height:1.55}
+.slip .note{margin-top:12px;padding:12px;border:1px dashed var(--accent);border-radius:8px;background:var(--accent-light);font-size:13px;color:var(--ink)}
+.slip .ft{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);text-align:center;font-size:13px;color:var(--ink2)}
+
+/* history */
+.hist-item{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:10px;background:#fff;margin-bottom:10px;overflow:hidden}
+.hist-head{display:flex;justify-content:space-between;align-items:center;padding:14px;cursor:pointer;min-height:44px}
+.hist-head .l .nm{font-weight:600;font-size:15px;color:var(--ink)}
+.hist-head .l .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.hist-head .r{font-family:'DM Mono',monospace;color:var(--accent);font-weight:500}
+.hist-body{display:none;padding:0 14px 14px;border-top:1px solid var(--border)}
+.hist-item.open .hist-body{display:block}
+.empty{text-align:center;padding:32px 16px;color:var(--ink2)}
+.empty .ill{width:88px;height:88px;margin:0 auto 14px;border-radius:50%;background:var(--accent-light);position:relative;display:flex;align-items:center;justify-content:center}
+.empty .ill::before{content:"";width:42px;height:48px;border:2px solid var(--accent);border-radius:50% 50% 12px 12px;display:block}
+.empty .ill::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--accent);bottom:18px}
+.empty h3{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:6px;color:var(--ink)}
+.empty p{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+
+/* policy preview */
+.policy-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:24px 20px;box-shadow:var(--shadow)}
+.policy-card h2{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:4px}
+.policy-card .updated{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:18px}
+.policy-section{padding-top:16px;margin-top:16px;border-top:1px solid var(--border)}
+.policy-section:first-of-type{border-top:none;padding-top:0;margin-top:0}
+.policy-section h3{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--ink);display:inline-block;padding-bottom:4px;border-bottom:2px solid var(--accent);margin-bottom:10px}
+.policy-section p,.policy-section li{font-size:13px;color:var(--ink2);line-height:1.8;margin:4px 0}
+.policy-section ul{padding-left:18px;margin:6px 0}
+.policy-card .ft{margin-top:22px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);text-align:center}
+
+/* settings */
+.swatch-row{display:flex;align-items:center;gap:12px}
+.swatch-row input[type=color]{width:48px;height:48px;border:1px solid var(--border);border-radius:8px;padding:2px;background:#fff;cursor:pointer}
+.section-title{font-family:'Playfair Display',serif;font-size:14px;letter-spacing:.02em;color:var(--ink);margin:18px 4px 8px;font-weight:600}
+
+/* modal */
+.modal-back{position:fixed;inset:0;background:rgba(26,23,20,.5);display:none;align-items:center;justify-content:center;z-index:90;padding:20px}
+.modal-back.open{display:flex}
+.modal{background:#fff;border-radius:12px;padding:22px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal h3{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:8px}
+.modal p{font-size:14px;color:var(--ink2);margin:0 0 18px;line-height:1.5}
+.modal .btn-row{margin:0}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:30px;font-size:13.5px;opacity:0;transition:all .25s;z-index:80;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.tab{display:none}
+.tab.active{display:block}
+.screen{display:none}
+.screen.active{display:block}
+
+.divider{height:1px;background:var(--border);margin:18px 0}
+.small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="em">💅</div>
+  <h1>NailDesk</h1>
+</div>
+
+<div class="app" id="app">
+
+<!-- ====== HOME ====== -->
+<section class="tab" id="tab-home">
+  <div class="welcome">
+    <div class="eyebrow">Welcome back</div>
+    <h1 id="home-biz">NailDesk</h1>
+    <p>Deposit slips and a booking policy that look as professional as you do.</p>
+  </div>
+
+  <div id="home-banner"></div>
+  <div id="home-draft"></div>
+
+  <button class="action-card" onclick="goTab('slip');showScreen('slip','form')">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/></svg></span>
+    <span>
+      <div class="ttl">Create Deposit Slip</div>
+      <div class="desc">A confirmation your client can't argue with.</div>
+    </span>
+  </button>
+
+  <button class="action-card" onclick="goTab('policy')">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
+    <span>
+      <div class="ttl">Build My Policy Page</div>
+      <div class="desc">A shareable rulebook — link it in your bio.</div>
+    </span>
+  </button>
+
+  <div id="home-quickwins"></div>
+</section>
+
+<!-- ====== SLIP TAB ====== -->
+<section class="tab" id="tab-slip">
+  <!-- FORM -->
+  <div class="screen" id="screen-slip-form">
+    <div class="tab-header"><h2>New Deposit Slip</h2><span class="sub">Step 1 of 2</span></div>
+    <div class="card">
+      <div class="field"><label>Client first name</label><input id="f-client" placeholder="e.g. Jasmine" /><div class="err">Please add a client name.</div></div>
+      <div class="field"><label>Service booked</label><input id="f-service" placeholder="e.g. Full Set Gel X — Almond" /><div class="err">What service are they booking?</div></div>
+      <div class="row">
+        <div class="field"><label>Date</label><input id="f-date" type="date" /><div class="err">Pick a date.</div></div>
+        <div class="field"><label>Time</label><input id="f-time" type="time" /><div class="err">Pick a time.</div></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Total price</label><input id="f-total" type="number" min="0" step="0.01" placeholder="0.00" /><div class="err">Add the service price.</div></div>
+        <div class="field"><label>Deposit</label><input id="f-deposit" type="number" min="0" step="0.01" placeholder="0.00" /><div class="hint" id="dep-hint">Auto: 30% of total</div><div class="err">Add the deposit amount.</div></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Cancellation window</label>
+          <select id="f-window"><option>24h</option><option>48h</option><option>72h</option></select>
+        </div>
+        <div class="field"><label>Deposit method</label>
+          <select id="f-method"><option>Cash</option><option>Venmo</option><option>CashApp</option><option>Zelle</option><option>Bank Transfer</option><option>Other</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Personal note (optional)</label><textarea id="f-note" maxlength="120" placeholder="e.g. bring inspo photo"></textarea><div class="counter"><span id="note-ct">0</span>/120</div></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="clearDraft();resetForm()">Clear</button>
+        <button class="btn btn-primary" onclick="generateSlip()">Generate Slip →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="screen" id="screen-slip-preview">
+    <div class="tab-header"><h2>Your Slip</h2><span class="sub">Screenshot & send</span></div>
+    <div id="slip-mount"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="showScreen('slip','form')">← Edit</button>
+      <button class="btn btn-secondary" onclick="copySlipText()">Copy Card Text</button>
+      <button class="btn btn-primary" onclick="saveSlip()">Save Slip</button>
+    </div>
+    <div class="divider"></div>
+    <button class="btn btn-ghost btn-block" onclick="showScreen('slip','history')">View saved slips →</button>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="screen" id="screen-slip-history">
+    <div class="tab-header"><h2>Slip History</h2><button class="btn btn-secondary" style="min-height:38px;padding:0 14px;font-size:13px" onclick="showScreen('slip','form')">+ New</button></div>
+    <div id="hist-mount"></div>
+  </div>
+</section>
+
+<!-- ====== POLICY TAB ====== -->
+<section class="tab" id="tab-policy">
+  <!-- WIZARD -->
+  <div class="screen" id="screen-policy-wizard">
+    <div class="progress" id="wiz-progress"></div>
+    <div class="step-label" id="wiz-step-label">Step 1 of 5 · Deposits</div>
+    <div class="card" id="wiz-mount"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="wiz-back" onclick="wizPrev()">← Back</button>
+      <button class="btn btn-primary" id="wiz-next" onclick="wizNext()">Next →</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="screen" id="screen-policy-preview">
+    <div class="tab-header"><h2>Your Policy</h2><span class="sub">Share the link or image</span></div>
+    <div id="policy-mount"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="startWizard(true)">← Edit Policy</button>
+      <button class="btn btn-secondary" onclick="copyPolicyText()">Copy Text</button>
+      <button class="btn btn-primary" onclick="sharePolicyImage()">Share as Image</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="copyPolicyLink()">Copy Link</button>
+      <button class="btn btn-primary" onclick="openShareModal()">Get Link & QR</button>
+    </div>
+  </div>
+
+  <!-- EMPTY -->
+  <div class="screen" id="screen-policy-empty">
+    <div class="tab-header"><h2>Policy Page</h2></div>
+    <div class="empty card">
+      <div class="ill"></div>
+      <h3>You haven't built your policy yet</h3>
+      <p>Answer 5 quick questions. Takes under 2 minutes.</p>
+      <button class="btn btn-primary" onclick="startWizard(false)">Start the wizard →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ====== SETTINGS TAB ====== -->
+<section class="tab" id="tab-settings">
+  <div class="tab-header"><h2>Settings</h2><span class="sub">Brand your slips</span></div>
+  <div class="card">
+    <div class="field"><label>Business name</label><input id="s-biz" placeholder="e.g. Polished by Jas" /></div>
+    <div class="field"><label>Your first name</label><input id="s-name" placeholder="e.g. Jas" /></div>
+    <div class="field"><label>Tagline / bio line</label><input id="s-tag" maxlength="60" placeholder="Certified nail artist · Richmond, VA" /><div class="counter"><span id="tag-ct">0</span>/60</div></div>
+    <div class="row">
+      <div class="field"><label>Accent color</label>
+        <div class="swatch-row"><input id="s-color" type="color" value="#c0614a" /><span class="small mono" id="s-color-hex">#C0614A</span></div>
+      </div>
+      <div class="field"><label>Currency symbol</label><input id="s-cur" maxlength="3" value="$" /></div>
+    </div>
+  </div>
+
+  <div class="section-title">Data</div>
+  <div class="card">
+    <button class="btn btn-ghost btn-block" onclick="confirmModal('Clear all slips?','This will permanently delete your saved deposit slips.','Clear slips',()=>{localStorage.removeItem('naildesk_slips');renderHistory();toast('Slips cleared')})">Clear all slips</button>
+    <div style="height:10px"></div>
+    <button class="btn btn-ghost btn-block" onclick="confirmModal('Reset policy?','Your policy answers and generated page will be erased.','Reset policy',()=>{localStorage.removeItem('naildesk_policy');renderPolicy();toast('Policy reset')})">Reset policy</button>
+    <div style="height:10px"></div>
+    <button class="btn btn-danger btn-block" onclick="confirmModal('Reset everything?','This wipes all NailDesk data on this device — settings, slips, policy. Cannot be undone.','Yes, wipe it all',()=>{localStorage.clear();location.reload()})">Reset everything</button>
+  </div>
+
+  <div class="section-title">What NailDesk does for you in the first 60 seconds</div>
+  <div class="quickwins" style="margin-top:0">
+    <ul>
+      <li><span class="ck">✓</span><span>You enter a client name and service — a professional deposit slip is ready to screenshot and send before you even put your phone down.</span></li>
+      <li><span class="ck">✓</span><span>No more typing your deposit rules in every DM — your policy is one tap away.</span></li>
+      <li><span class="ck">✓</span><span>Clients can't claim "I didn't know" — your policy is written, branded, shareable.</span></li>
+      <li><span class="ck">✓</span><span>Your business name and color are set once — every slip looks like yours forever.</span></li>
+      <li><span class="ck">✓</span><span>All your slips are saved automatically — scroll back to see any past deposit.</span></li>
+    </ul>
+  </div>
+</section>
+
+</div><!--/app-->
+
+<!-- bottom nav -->
+<nav class="bottomnav" role="navigation">
+  <button data-tab="home" onclick="goTab('home')"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
+  <button data-tab="slip" onclick="goTab('slip')"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l6 6v14H6z"/><path d="M14 2v6h6"/><path d="M9 14h6M9 17h4"/></svg>Slip</button>
+  <button data-tab="policy" onclick="goTab('policy')"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Policy</button>
+  <button data-tab="settings" onclick="goTab('settings')"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+
+<!-- modal -->
+<div class="modal-back" id="modal">
+  <div class="modal">
+    <h3 id="m-title">Are you sure?</h3>
+    <p id="m-body">This action can't be undone.</p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" id="m-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- share link / QR modal -->
+<div class="modal-back" id="share-modal">
+  <div class="modal">
+    <h3>Share your policy</h3>
+    <p>Anyone with this link sees your branded policy page — no app needed.</p>
+    <div class="field"><label>Shareable link</label>
+      <input id="share-url" readonly onclick="this.select()" />
+    </div>
+    <div style="display:flex;justify-content:center;margin:10px 0"><canvas id="share-qr"></canvas></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeShareModal()">Close</button>
+      <button class="btn btn-secondary" onclick="downloadQR()">Download QR</button>
+      <button class="btn btn-primary" onclick="copyPolicyLink()">Copy Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- shared (read-only) policy view, shown when ?#p=... is in URL -->
+<div id="shared-view" style="display:none;min-height:100vh;background:var(--bg);padding:24px 18px 60px">
+  <div style="max-width:560px;margin:0 auto">
+    <div id="shared-mount"></div>
+    <p style="text-align:center;margin-top:24px;font-size:12px;color:var(--muted)">
+      Made with <a href="#" onclick="exitSharedView();return false" style="color:var(--accent);text-decoration:none;font-weight:600">NailDesk</a>
+    </p>
+  </div>
+</div>
+
+<script>
+/* ============== STATE ============== */
+const LS={settings:'naildesk_settings',slips:'naildesk_slips',policy:'naildesk_policy',qw:'naildesk_quickwins_dismissed',draft:'naildesk_slip_draft'};
+const defaultSettings={biz:'',name:'',tagline:'',color:'#c0614a',currency:'$'};
+const defaultPolicy={step:1,requireDeposit:true,depositType:'percent',depositAmount:30,cancelWindow:'24h',cancelPenalty:'Deposit is forfeited',noShow:'Deposit is forfeited',reschedAllowed:'Once',reschedNotice:'24h',methods:['Cash','Venmo','CashApp'],extras:''};
+let settings=loadJSON(LS.settings,defaultSettings);
+let currentSlip=null;
+let wizState=null;
+
+function loadJSON(k,d){try{const v=localStorage.getItem(k);return v?Object.assign({},d||{},JSON.parse(v)):(d??null)}catch(e){return d??null}}
+function saveJSON(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function $(id){return document.getElementById(id)}
+function qsAll(s){return document.querySelectorAll(s)}
+
+/* ============== THEME ============== */
+function applyAccent(hex){
+  document.documentElement.style.setProperty('--accent',hex);
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  document.documentElement.style.setProperty('--accent-light',`rgba(${r},${g},${b},.14)`);
+}
+
+/* ============== NAV ============== */
+function goTab(name){
+  qsAll('.tab').forEach(t=>t.classList.remove('active'));
+  $('tab-'+name).classList.add('active');
+  qsAll('.bottomnav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  if(name==='slip'){if(!document.querySelector('#tab-slip .screen.active'))showScreen('slip','form')}
+  if(name==='policy'){routePolicy()}
+  if(name==='home'){renderHome()}
+  if(name==='settings'){fillSettings()}
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function showScreen(tab,name){
+  document.querySelectorAll('#tab-'+tab+' .screen').forEach(s=>s.classList.remove('active'));
+  $('screen-'+tab+'-'+name).classList.add('active');
+  if(tab==='slip'&&name==='history')renderHistory();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+/* ============== HOME ============== */
+function renderHome(){
+  $('home-biz').textContent=settings.biz||'Welcome to NailDesk';
+  // banner
+  const b=$('home-banner');
+  if(!settings.biz){
+    b.innerHTML=`<div class="banner">Add your business name in <button class="link" onclick="goTab('settings')">Settings</button> to personalize your slips →</div>`;
+  } else b.innerHTML='';
+  // draft
+  const draft=loadJSON(LS.draft,null);
+  const d=$('home-draft');
+  if(draft && (draft.client||draft.service)){
+    d.innerHTML=`<div class="banner">You have a deposit slip draft for <strong>${esc(draft.client||'a client')}</strong>. <button class="link" onclick="resumeDraft()">Continue →</button></div>`;
+  } else d.innerHTML='';
+  // quick wins
+  const qw=$('home-quickwins');
+  if(localStorage.getItem(LS.qw)==='1'){qw.innerHTML='';return}
+  qw.innerHTML=`<div class="quickwins"><button class="qw-close" aria-label="Dismiss" onclick="dismissQW()">×</button>
+  <h3>Why nail techs love NailDesk</h3>
+  <ul>
+    <li><span class="ck">✓</span><span>In 30 seconds, you'll have a professional deposit slip ready to send — no more awkward "can you send me $20 first" texts.</span></li>
+    <li><span class="ck">✓</span><span>Your booking policy is generated in under 2 minutes and ready to paste in your bio link — clients can't claim they didn't know your rules.</span></li>
+    <li><span class="ck">✓</span><span>Every slip you create is saved automatically — scroll back to any past deposit, no spreadsheet needed.</span></li>
+    <li><span class="ck">✓</span><span>Set your business name and color once — every card and policy page is branded to you, forever.</span></li>
+    <li><span class="ck">✓</span><span>Works entirely from your phone, no login, no subscription to start — open it, use it, send it.</span></li>
+  </ul></div>`;
+}
+function dismissQW(){localStorage.setItem(LS.qw,'1');renderHome()}
+
+/* ============== SETTINGS ============== */
+function fillSettings(){
+  $('s-biz').value=settings.biz||'';
+  $('s-name').value=settings.name||'';
+  $('s-tag').value=settings.tagline||'';
+  $('s-color').value=settings.color||'#c0614a';
+  $('s-color-hex').textContent=(settings.color||'#c0614a').toUpperCase();
+  $('s-cur').value=settings.currency||'$';
+  $('tag-ct').textContent=(settings.tagline||'').length;
+}
+function bindSettings(){
+  const map=[['s-biz','biz'],['s-name','name'],['s-tag','tagline'],['s-cur','currency']];
+  map.forEach(([id,k])=>{$(id).addEventListener('input',e=>{settings[k]=e.target.value;saveJSON(LS.settings,settings);if(k==='tagline')$('tag-ct').textContent=e.target.value.length;renderHome()})});
+  $('s-color').addEventListener('input',e=>{settings.color=e.target.value;$('s-color-hex').textContent=e.target.value.toUpperCase();saveJSON(LS.settings,settings);applyAccent(e.target.value)});
+}
+
+/* ============== SLIP FORM ============== */
+function bindForm(){
+  const ids=['f-client','f-service','f-date','f-time','f-total','f-deposit','f-window','f-method','f-note'];
+  ids.forEach(id=>{$(id).addEventListener('input',()=>{saveDraft();if(id==='f-total')autoDeposit();if(id==='f-note')$('note-ct').textContent=$('f-note').value.length})});
+}
+function autoDeposit(){
+  const t=parseFloat($('f-total').value);
+  if(!isNaN(t)&&!$('f-deposit').dataset.touched){
+    $('f-deposit').value=(t*0.3).toFixed(2);
+  }
+}
+function saveDraft(){
+  const draft={client:$('f-client').value,service:$('f-service').value,date:$('f-date').value,time:$('f-time').value,total:$('f-total').value,deposit:$('f-deposit').value,window:$('f-window').value,method:$('f-method').value,note:$('f-note').value};
+  saveJSON(LS.draft,draft);
+}
+function clearDraft(){localStorage.removeItem(LS.draft)}
+function resetForm(){['f-client','f-service','f-date','f-time','f-total','f-deposit','f-note'].forEach(id=>$(id).value='');$('f-window').value='24h';$('f-method').value='Cash';$('note-ct').textContent='0';qsAll('.field').forEach(f=>f.classList.remove('invalid'))}
+function loadDraftToForm(){
+  const d=loadJSON(LS.draft,null);if(!d)return;
+  $('f-client').value=d.client||'';$('f-service').value=d.service||'';
+  $('f-date').value=d.date||'';$('f-time').value=d.time||'';
+  $('f-total').value=d.total||'';$('f-deposit').value=d.deposit||'';
+  $('f-window').value=d.window||'24h';$('f-method').value=d.method||'Cash';
+  $('f-note').value=d.note||'';$('note-ct').textContent=($('f-note').value||'').length;
+}
+function resumeDraft(){loadDraftToForm();goTab('slip');showScreen('slip','form')}
+
+function validateForm(){
+  let ok=true;
+  const reqs=[['f-client'],['f-service'],['f-date'],['f-time'],['f-total','num'],['f-deposit','num']];
+  reqs.forEach(([id,type])=>{
+    const el=$(id);const v=el.value.trim();
+    let bad=!v;
+    if(type==='num' && (isNaN(parseFloat(v))||parseFloat(v)<0))bad=true;
+    el.parentElement.classList.toggle('invalid',bad);
+    if(bad)ok=false;
+  });
+  return ok;
+}
+
+function generateSlip(){
+  if(!validateForm()){toast('Fill the highlighted fields');return}
+  currentSlip=buildSlipObj();
+  renderSlipPreview(currentSlip);
+  showScreen('slip','preview');
+}
+function buildSlipObj(){
+  return{
+    id:Date.now(),
+    client:$('f-client').value.trim(),
+    service:$('f-service').value.trim(),
+    date:$('f-date').value,
+    time:$('f-time').value,
+    total:parseFloat($('f-total').value),
+    deposit:parseFloat($('f-deposit').value),
+    window:$('f-window').value,
+    method:$('f-method').value,
+    note:$('f-note').value.trim(),
+    createdAt:Date.now()
+  };
+}
+
+/* ============== SLIP RENDER ============== */
+function fmtDate(d,t){
+  if(!d)return '';
+  const dt=new Date(d+'T'+(t||'00:00'));
+  if(isNaN(dt))return d+(t?' · '+t:'');
+  const day=dt.toLocaleDateString('en-US',{weekday:'long'});
+  const md=dt.toLocaleDateString('en-US',{month:'long',day:'numeric'});
+  const tm=t?dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+  return `${day}, ${md}${tm?' · '+tm:''}`;
+}
+function cur(n){const c=settings.currency||'$';return c+Number(n).toFixed(2)}
+function esc(s){return (s||'').replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+
+function renderSlipPreview(s){
+  const biz=settings.biz||'Your Business Name';
+  const tag=settings.tagline||'Add a tagline in Settings';
+  const name=settings.name||'Me';
+  const dt=fmtDate(s.date,s.time);
+  $('slip-mount').innerHTML=`
+    <div class="slip" id="slip-card">
+      <div class="bar"></div>
+      <div class="body">
+        <div class="biz">${esc(biz)}</div>
+        <div class="tag">${esc(tag)}</div>
+        <div class="badge">Deposit Confirmation</div>
+        <div class="who">
+          <div class="nm">${esc(s.client)}</div>
+          <div class="sv">${esc(s.service)}</div>
+        </div>
+        <div class="grid2">
+          <div><div class="k">Date</div><div class="v">${esc(dt.split(' · ')[0]||'—')}</div></div>
+          <div><div class="k">Time</div><div class="v">${esc(dt.split(' · ')[1]||'—')}</div></div>
+        </div>
+        <div class="amount">
+          <div>
+            <div class="lab">Deposit Received</div>
+            <div class="dep">${cur(s.deposit)}</div>
+            <div class="tot">of ${cur(s.total)} total</div>
+          </div>
+          <div style="text-align:right">
+            <div class="lab">Method</div>
+            <div class="v" style="font-weight:600;margin-top:4px">${esc(s.method)}</div>
+          </div>
+        </div>
+        <div class="policy">This deposit is non-refundable if cancelled within ${esc(s.window)}. By paying this deposit, you agree to our booking policy.</div>
+        ${s.note?`<div class="note">${esc(s.note)}</div>`:''}
+        <div class="ft">${esc(name)} — Thank you for booking with me 💅</div>
+      </div>
+    </div>`;
+}
+
+function slipPlainText(s){
+  const biz=settings.biz||'Your Business';
+  const name=settings.name||'';
+  const dt=fmtDate(s.date,s.time);
+  return `${biz} — DEPOSIT CONFIRMATION
+Client: ${s.client}
+Service: ${s.service}
+When: ${dt}
+Deposit: ${cur(s.deposit)} (of ${cur(s.total)} total)
+Method: ${s.method}
+
+Policy: This deposit is non-refundable if cancelled within ${s.window}. By paying this deposit, you agree to our booking policy.
+${s.note?'\nNote: '+s.note+'\n':''}
+— ${name}`;
+}
+function copySlipText(){
+  if(!currentSlip)return;
+  navigator.clipboard.writeText(slipPlainText(currentSlip)).then(()=>toast('Copied to clipboard'),()=>toast('Copy failed'));
+}
+function saveSlip(){
+  if(!currentSlip)return;
+  const arr=loadJSON(LS.slips,[])||[];
+  arr.unshift(currentSlip);
+  saveJSON(LS.slips,arr);
+  clearDraft();
+  toast('Slip saved');
+  showScreen('slip','history');
+}
+
+/* ============== HISTORY ============== */
+function renderHistory(){
+  const arr=loadJSON(LS.slips,[])||[];
+  const m=$('hist-mount');
+  if(!arr.length){
+    m.innerHTML=`<div class="empty card"><div class="ill"></div><h3>No slips yet</h3><p>Create your first deposit slip above.</p><button class="btn btn-primary" onclick="showScreen('slip','form')">Create a slip →</button></div>`;
+    return;
+  }
+  m.innerHTML=arr.map(s=>`
+    <div class="hist-item" data-id="${s.id}">
+      <div class="hist-head" onclick="toggleHist(${s.id})">
+        <div class="l">
+          <div class="nm">${esc(s.client)}</div>
+          <div class="meta">${esc(s.service)} · ${esc(fmtDate(s.date,s.time))}</div>
+        </div>
+        <div class="r mono">${cur(s.deposit)}</div>
+      </div>
+      <div class="hist-body" id="hb-${s.id}"></div>
+    </div>`).join('');
+}
+function toggleHist(id){
+  const it=document.querySelector(`.hist-item[data-id="${id}"]`);
+  const open=it.classList.toggle('open');
+  if(open){
+    const arr=loadJSON(LS.slips,[])||[];
+    const s=arr.find(x=>x.id===id);
+    const dt=fmtDate(s.date,s.time);
+    $('hb-'+id).innerHTML=`
+      <div style="padding-top:12px;font-size:13.5px;color:var(--ink2);line-height:1.7">
+        <div><strong>When:</strong> ${esc(dt)}</div>
+        <div><strong>Total:</strong> ${cur(s.total)} · <strong>Method:</strong> ${esc(s.method)}</div>
+        <div><strong>Window:</strong> ${esc(s.window)}</div>
+        ${s.note?`<div><strong>Note:</strong> ${esc(s.note)}</div>`:''}
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="reopenSlip(${id})">View slip</button>
+        <button class="btn btn-danger" onclick="askDelete(${id})">Delete</button>
+      </div>`;
+  }
+}
+function reopenSlip(id){
+  const arr=loadJSON(LS.slips,[])||[];
+  currentSlip=arr.find(x=>x.id===id);
+  renderSlipPreview(currentSlip);
+  showScreen('slip','preview');
+}
+function askDelete(id){
+  confirmModal('Delete this slip?','It will be removed from your history permanently.','Delete',()=>{
+    const arr=(loadJSON(LS.slips,[])||[]).filter(x=>x.id!==id);
+    saveJSON(LS.slips,arr);renderHistory();toast('Slip deleted');
+  });
+}
+
+/* ============== POLICY WIZARD ============== */
+function routePolicy(){
+  const p=loadJSON(LS.policy,null);
+  if(p && p._done){renderPolicy();showScreen('policy','preview')}
+  else if(p && p.step){wizState=Object.assign({},defaultPolicy,p);showScreen('policy','wizard');renderWiz()}
+  else{showScreen('policy','empty')}
+}
+function startWizard(edit){
+  const saved=loadJSON(LS.policy,null);
+  wizState=edit&&saved?Object.assign({},defaultPolicy,saved,{step:1,_done:false}):Object.assign({},defaultPolicy);
+  saveWiz();
+  showScreen('policy','wizard');
+  renderWiz();
+}
+function saveWiz(){saveJSON(LS.policy,wizState)}
+
+function renderWiz(){
+  const s=wizState.step;
+  // progress
+  $('wiz-progress').innerHTML=[1,2,3,4,5].map(i=>`<span class="${i<=s?'done':''}"></span>`).join('');
+  const labels=['Deposits','Cancellation','No-Shows','Rescheduling','Payment & Extras'];
+  $('wiz-step-label').textContent=`Step ${s} of 5 · ${labels[s-1]}`;
+  $('wiz-next').textContent = s===5?'Generate My Policy →':'Next →';
+  $('wiz-back').style.visibility = s===1?'hidden':'visible';
+
+  const m=$('wiz-mount');
+  if(s===1){
+    m.innerHTML=`
+      <div class="field"><label>Do you require a deposit?</label>
+        <div class="toggle-row">
+          <button class="${wizState.requireDeposit?'on':''}" onclick="setW('requireDeposit',true)">Yes</button>
+          <button class="${!wizState.requireDeposit?'on':''}" onclick="setW('requireDeposit',false)">No</button>
+        </div>
+      </div>
+      ${wizState.requireDeposit?`
+      <div class="field"><label>How much?</label>
+        <div class="toggle-row" style="margin-bottom:10px">
+          <button class="${wizState.depositType==='percent'?'on':''}" onclick="setW('depositType','percent')">% of service</button>
+          <button class="${wizState.depositType==='flat'?'on':''}" onclick="setW('depositType','flat')">Flat amount</button>
+        </div>
+        <input type="number" min="0" id="w-dep" value="${wizState.depositAmount}" oninput="wizState.depositAmount=parseFloat(this.value)||0;saveWiz()" />
+        <div class="hint">${wizState.depositType==='percent'?'Enter a percentage (e.g. 30)':'Enter a dollar amount'}</div>
+      </div>`:''}`;
+  }
+  if(s===2){
+    m.innerHTML=`
+      <div class="field"><label>Cancellation must be made at least…</label>
+        <select onchange="wizState.cancelWindow=this.value;saveWiz()">
+          ${['12h','24h','48h','72h'].map(o=>`<option ${wizState.cancelWindow===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label>What happens if they cancel late?</label>
+        <select onchange="wizState.cancelPenalty=this.value;saveWiz()">
+          ${['Deposit is forfeited','50% of service price is charged','Full service price is charged','No penalty — I just note it'].map(o=>`<option ${wizState.cancelPenalty===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>`;
+  }
+  if(s===3){
+    m.innerHTML=`
+      <div class="field"><label>What happens if a client no-shows?</label>
+        <select onchange="wizState.noShow=this.value;saveWiz()">
+          ${['Deposit is forfeited','Full charge','Soft block','No penalty'].map(o=>`<option ${wizState.noShow===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>`;
+  }
+  if(s===4){
+    m.innerHTML=`
+      <div class="field"><label>How many times can a client reschedule?</label>
+        <select onchange="wizState.reschedAllowed=this.value;saveWiz()">
+          ${['Once','Twice','Unlimited'].map(o=>`<option ${wizState.reschedAllowed===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label>Reschedule notice required</label>
+        <select onchange="wizState.reschedNotice=this.value;saveWiz()">
+          ${['12h','24h','48h'].map(o=>`<option ${wizState.reschedNotice===o?'selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>`;
+  }
+  if(s===5){
+    const methods=['Cash','Venmo','CashApp','Zelle','Bank Transfer','Card'];
+    m.innerHTML=`
+      <div class="field"><label>Accepted payment methods</label>
+        <div class="check-list">
+          ${methods.map(mt=>`<label class="check"><input type="checkbox" ${wizState.methods.includes(mt)?'checked':''} onchange="toggleMethod('${mt}',this.checked)" /><span>${mt}</span></label>`).join('')}
+        </div>
+      </div>
+      <div class="field"><label>Any other rules? (optional)</label>
+        <textarea maxlength="240" placeholder="e.g. No children in the workspace. No extra guests." oninput="wizState.extras=this.value;saveWiz()">${esc(wizState.extras)}</textarea>
+      </div>`;
+  }
+}
+function setW(k,v){wizState[k]=v;saveWiz();renderWiz()}
+function toggleMethod(m,on){
+  if(on){if(!wizState.methods.includes(m))wizState.methods.push(m)}
+  else{wizState.methods=wizState.methods.filter(x=>x!==m)}
+  saveWiz();
+}
+function wizPrev(){if(wizState.step>1){wizState.step--;saveWiz();renderWiz()}}
+function wizNext(){
+  if(wizState.step<5){wizState.step++;saveWiz();renderWiz();window.scrollTo({top:0})}
+  else{wizState._done=true;saveWiz();renderPolicy();showScreen('policy','preview')}
+}
+
+/* ============== POLICY RENDER ============== */
+function renderPolicy(){
+  const p=loadJSON(LS.policy,null);
+  if(!p || !p._done){showScreen('policy','empty');return}
+  const biz=settings.biz||'Your Business';
+  const name=settings.name||'me';
+  const today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const depTxt=p.requireDeposit?`A deposit is required to confirm every booking. Deposit amount: <strong>${p.depositType==='percent'?p.depositAmount+'% of the service price':cur(p.depositAmount)}</strong>. Your appointment is not held until the deposit is received.`:`No deposit is required at this time, but your appointment must be confirmed in advance.`;
+  const cancelTxt=`Cancellations must be made at least <strong>${p.cancelWindow}</strong> before your appointment time. If you cancel late: <strong>${p.cancelPenalty}.</strong>`;
+  const noShowTxt=`If you don't show up to a booked appointment: <strong>${p.noShow}.</strong>`;
+  const reschedTxt=`You may reschedule <strong>${p.reschedAllowed.toLowerCase()}</strong> per booking. Reschedules require at least <strong>${p.reschedNotice}</strong> notice.`;
+  const payTxt=`I accept: <strong>${(p.methods||[]).join(', ')||'—'}</strong>.`;
+  $('policy-mount').innerHTML=`
+    <div class="policy-card" id="policy-card">
+      <h2>${esc(biz)} Booking Policy</h2>
+      <div class="updated">Last updated · ${today}</div>
+      <div class="policy-section"><h3>Deposits</h3><p>${depTxt}</p></div>
+      <div class="policy-section"><h3>Cancellations</h3><p>${cancelTxt}</p></div>
+      <div class="policy-section"><h3>No-Shows</h3><p>${noShowTxt}</p></div>
+      <div class="policy-section"><h3>Rescheduling</h3><p>${reschedTxt}</p></div>
+      <div class="policy-section"><h3>Payments & Notes</h3><p>${payTxt}</p>${p.extras?`<p>${esc(p.extras)}</p>`:''}</div>
+      <div class="ft">Questions? Contact ${esc(name)} via DM.</div>
+    </div>`;
+}
+function policyPlainText(){
+  const p=loadJSON(LS.policy,null);if(!p)return'';
+  const biz=settings.biz||'Your Business';
+  const today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const stripped=(html)=>html.replace(/<[^>]+>/g,'');
+  return `${biz} — Booking Policy
+Last updated: ${today}
+
+DEPOSITS
+${p.requireDeposit?`A deposit is required: ${p.depositType==='percent'?p.depositAmount+'% of service':cur(p.depositAmount)}. Your appointment is not held until the deposit is received.`:'No deposit required.'}
+
+CANCELLATIONS
+Cancellations must be made at least ${p.cancelWindow} in advance. Late cancellation: ${p.cancelPenalty}.
+
+NO-SHOWS
+If you no-show: ${p.noShow}.
+
+RESCHEDULING
+You may reschedule ${p.reschedAllowed.toLowerCase()} per booking. ${p.reschedNotice} notice required.
+
+PAYMENTS
+Accepted: ${(p.methods||[]).join(', ')}.
+${p.extras?'\nOther: '+p.extras:''}
+
+Questions? Contact ${settings.name||'me'} via DM.`;
+}
+function copyPolicyText(){navigator.clipboard.writeText(policyPlainText()).then(()=>toast('Policy copied'),()=>toast('Copy failed'))}
+function sharePolicyImage(){
+  const el=$('policy-card');if(!el){toast('No policy to share');return}
+  toast('Rendering image…');
+  html2canvas(el,{backgroundColor:'#ffffff',scale:2}).then(canvas=>{
+    canvas.toBlob(blob=>{
+      const file=new File([blob],'booking-policy.png',{type:'image/png'});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:'Booking Policy'}).catch(()=>downloadCanvas(canvas));
+      } else downloadCanvas(canvas);
+    });
+  }).catch(()=>toast("Couldn't render image"));
+}
+function downloadCanvas(canvas){
+  const a=document.createElement('a');
+  a.href=canvas.toDataURL('image/png');
+  a.download='booking-policy.png';
+  document.body.appendChild(a);a.click();a.remove();
+  toast('Image downloaded');
+}
+
+/* ============== MODAL / TOAST ============== */
+let modalCB=null;
+function confirmModal(title,body,okLabel,cb){
+  $('m-title').textContent=title;$('m-body').textContent=body;
+  $('m-ok').textContent=okLabel||'Confirm';
+  modalCB=cb;$('modal').classList.add('open');
+}
+function closeModal(){$('modal').classList.remove('open');modalCB=null}
+$('m-ok').addEventListener('click',()=>{if(modalCB)modalCB();closeModal()});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+
+let toastTimer=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ============== SHARE LINK / QR ============== */
+function b64urlEncode(str){
+  return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64urlDecode(s){
+  s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';
+  try{return decodeURIComponent(escape(atob(s)))}catch(e){return null}
+}
+function buildShareURL(){
+  const p=loadJSON(LS.policy,null);
+  if(!p||!p._done)return null;
+  const payload={p,s:{biz:settings.biz,name:settings.name,color:settings.color,currency:settings.currency}};
+  const data=b64urlEncode(JSON.stringify(payload));
+  const base=location.origin+location.pathname;
+  return base+'#p='+data;
+}
+function copyPolicyLink(){
+  const url=buildShareURL();
+  if(!url){toast('Finish your policy first');return}
+  navigator.clipboard.writeText(url).then(()=>toast('Link copied'),()=>toast('Copy failed'));
+}
+function openShareModal(){
+  const url=buildShareURL();
+  if(!url){toast('Finish your policy first');return}
+  $('share-url').value=url;
+  $('share-modal').classList.add('open');
+  const canvas=$('share-qr');
+  if(window.QRCode){
+    QRCode.toCanvas(canvas,url,{width:200,margin:1,color:{dark:'#1a1714',light:'#ffffff'}},err=>{
+      if(err)toast('QR failed');
+    });
+  } else { toast('QR library not loaded') }
+}
+function closeShareModal(){$('share-modal').classList.remove('open')}
+function downloadQR(){
+  const canvas=$('share-qr');
+  if(!canvas||!canvas.width){toast('No QR to download');return}
+  const a=document.createElement('a');
+  a.href=canvas.toDataURL('image/png');
+  a.download='policy-qr.png';
+  document.body.appendChild(a);a.click();a.remove();
+  toast('QR downloaded');
+}
+
+/* ============== SHARED (READ-ONLY) VIEW ============== */
+function renderSharedPolicy(payload){
+  const p=payload.p, s=payload.s||{};
+  const biz=s.biz||'Your Business';
+  const name=s.name||'me';
+  const cur=v=>(s.currency||'$')+Number(v||0).toFixed(0);
+  const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const depTxt=p.requireDeposit?`A deposit is required to confirm every booking. Deposit amount: <strong>${p.depositType==='percent'?p.depositAmount+'% of the service price':cur(p.depositAmount)}</strong>. Your appointment is not held until the deposit is received.`:`No deposit is required at this time, but your appointment must be confirmed in advance.`;
+  if(s.color)applyAccent(s.color);
+  $('shared-mount').innerHTML=`
+    <div class="policy-card">
+      <h2>${esc(biz)} Booking Policy</h2>
+      <div class="updated">Last updated · ${today}</div>
+      <div class="policy-section"><h3>Deposits</h3><p>${depTxt}</p></div>
+      <div class="policy-section"><h3>Cancellations</h3><p>Cancellations must be made at least <strong>${esc(p.cancelWindow)}</strong> before your appointment time. If you cancel late: <strong>${esc(p.cancelPenalty)}.</strong></p></div>
+      <div class="policy-section"><h3>No-Shows</h3><p>If you don't show up to a booked appointment: <strong>${esc(p.noShow)}.</strong></p></div>
+      <div class="policy-section"><h3>Rescheduling</h3><p>You may reschedule <strong>${esc(String(p.reschedAllowed).toLowerCase())}</strong> per booking. Reschedules require at least <strong>${esc(p.reschedNotice)}</strong> notice.</p></div>
+      <div class="policy-section"><h3>Payments & Notes</h3><p>I accept: <strong>${esc((p.methods||[]).join(', ')||'—')}</strong>.</p>${p.extras?`<p>${esc(p.extras)}</p>`:''}</div>
+      <div class="ft">Questions? Contact ${esc(name)} via DM.</div>
+    </div>`;
+}
+function checkSharedView(){
+  const m=location.hash.match(/^#p=(.+)$/);
+  if(!m)return false;
+  const json=b64urlDecode(m[1]);
+  if(!json)return false;
+  try{
+    const payload=JSON.parse(json);
+    if(!payload||!payload.p)return false;
+    document.querySelectorAll('#app,.bottomnav,#splash').forEach(el=>el&&(el.style.display='none'));
+    $('shared-view').style.display='block';
+    renderSharedPolicy(payload);
+    document.title=(payload.s&&payload.s.biz?payload.s.biz+' — ':'')+'Booking Policy';
+    return true;
+  }catch(e){return false}
+}
+function exitSharedView(){
+  history.replaceState(null,'',location.pathname);
+  location.reload();
+}
+
+/* close share modal on overlay click */
+document.addEventListener('click',e=>{if(e.target.id==='share-modal')closeShareModal()});
+
+/* ============== INIT ============== */
+function init(){
+  if(checkSharedView())return;
+  applyAccent(settings.color||'#c0614a');
+  bindSettings();bindForm();
+  // mark deposit field as touched when user types
+  $('f-deposit').addEventListener('input',()=>{$('f-deposit').dataset.touched='1'});
+  loadDraftToForm();
+  goTab('home');
+  setTimeout(()=>{$('splash').classList.add('hide');setTimeout(()=>$('splash').remove(),420)},800);
+}
+init();
+</script>
+</body>
+</html>
